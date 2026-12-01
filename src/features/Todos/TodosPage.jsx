@@ -1,51 +1,49 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useReducer, useEffect } from 'react';
 import TodoList from './TodoList/TodoList.jsx';
 import TodoForm from './TodoForm.jsx';
 import SortBy from '../../shared/SortBy.jsx';
 import FilterInput from '../../shared/FilterInput.jsx';
 import useDebounce from '../../utils/useDebounce.js';
+import {
+  todoReducer,
+  initialTodoState,
+  TODO_ACTIONS
+} from '../../reducers/todoReducer.js';
 
 function TodosPage({ token }) {
-  // Initialize todoList state with an empty array for dynamic todos
-  const [todoList, setTodoList] = useState([]);
-  // Store API error messages
-  const [error, setError] = useState('');
-  // Store errors related to filtering and sorting
-  const [filterError, setFilterError] = useState('');
-  // Track whether todos are being loaded from the API
-  const [isTodoListLoading, setIsTodoListLoading] = useState(false);
-  // Store the selected sorting field
-  const [sortBy, setSortBy] = useState('createdAt');
-  // Store the selected sorting direction
-  const [sortDirection, setSortDirection] = useState('desc');
-  // Store the current search input
-  const [filterTerm, setFilterTerm] = useState('');
+  // Manage todo state with a reducer
+  const [state, dispatch] = useReducer(todoReducer, initialTodoState);
+
+  // Extract values from the reducer state
+  const {
+    todoList,
+    error,
+    filterError,
+    isTodoListLoading,
+    sortBy,
+    sortDirection,
+    filterTerm,
+    dataVersion
+  } = state;
+
   // Delay search updates by 300 milliseconds
   const debouncedFilterTerm = useDebounce(filterTerm, 300);
-  // Track changes to the todo data for cache invalidation
-  const [dataVersion, setDataVersion] = useState(0);
 
-  // Invalidate memoized data after a successful todo mutation
-  const invalidateCache = useCallback(() => {
-    setDataVersion(prev => prev + 1);
-  }, []);
-
-  // Fetch todos when the token, sorting options, or search term change
+  // Fetch todos when authentication, sorting, or search changes
   useEffect(() => {
-    // Load todos from the API
     async function fetchTodos() {
-      // Start loading todos
-      setIsTodoListLoading(true);
+      dispatch({
+        type: TODO_ACTIONS.FETCH_START
+      });
 
       try {
-        // Build query parameters for sorting, searching, and pagination
+        // Build query parameters
         const paramsObject = {
           sortBy,
           sortDirection,
-          limit: 100,
+          limit: 100
         };
 
-        // Include the search term only when it has a value
         if (debouncedFilterTerm) {
           paramsObject.find = debouncedFilterTerm;
         }
@@ -60,7 +58,6 @@ function TodosPage({ token }) {
           credentials: 'include'
         });
 
-        // Handle unsuccessful responses
         if (!response.ok) {
           if (response.status === 401) {
             throw new Error('Unauthorized');
@@ -69,27 +66,33 @@ function TodosPage({ token }) {
           throw new Error('Failed to fetch todos');
         }
 
-        // Read the tasks from the server response
         const data = await response.json();
-        setTodoList(data.tasks);
 
-        // Clear previous API errors after a successful fetch
-        setError('');
+        // Store the todos received from the API
+        dispatch({
+          type: TODO_ACTIONS.FETCH_SUCCESS,
+          payload: {
+            todos: data.tasks
+          }
+        });
 
-        // Clear previous filtering and sorting errors
-        setFilterError('');
       } catch (error) {
-        // Handle filtering and sorting errors separately
-        if (debouncedFilterTerm || sortBy !== 'createdAt' || sortDirection !== 'desc') {
-          setFilterError(`Error filtering/sorting todos: ${error.message}`);
-        } else {
-        // Handle general API fetching errors
-        setError(`Error fetching todos: ${error.message}`);
-        }
+        // Check whether the error is related to filtering
+        const isFilterError = Boolean(
+          debouncedFilterTerm ||
+          sortBy !== 'createdAt' ||
+          sortDirection !== 'desc'
+        );
 
-     } finally {
-        // Stop the loading state
-        setIsTodoListLoading(false);
+        dispatch({
+          type: TODO_ACTIONS.FETCH_ERROR,
+          payload: {
+            isFilterError,
+            message: isFilterError
+              ? `Error filtering/sorting todos: ${error.message}`
+              : `Error fetching todos: ${error.message}`
+          }
+        });
       }
     }
 
@@ -99,25 +102,54 @@ function TodosPage({ token }) {
     }
   }, [token, sortBy, sortDirection, debouncedFilterTerm]);
 
-  // Update the search term when the user types
+  // Update the search term
   function handleFilterChange(newTerm) {
-    setFilterTerm(newTerm);
+    dispatch({
+      type: TODO_ACTIONS.SET_FILTER,
+      payload: newTerm
+    });
   }
 
-  // Create a new todo and save it to the API
+  // Update the sorting field
+  function handleSortByChange(newSortBy) {
+    dispatch({
+      type: TODO_ACTIONS.SET_SORT,
+      payload: {
+        sortBy: newSortBy,
+        sortDirection
+      }
+    });
+  }
+
+  // Update the sorting direction
+  function handleSortDirectionChange(newDirection) {
+    dispatch({
+      type: TODO_ACTIONS.SET_SORT,
+      payload: {
+        sortBy,
+        sortDirection: newDirection
+      }
+    });
+  }
+
+  // Create a new todo
   async function addTodo(todoTitle) {
-    // Create a temporary todo for an immediate UI update
     const newTodo = {
       id: Date.now(),
       title: todoTitle,
       isCompleted: false
     };
 
-    // Add the temporary todo to the beginning of the list
-    setTodoList(previous => [newTodo, ...previous]);
+    // Optimistically add the new todo
+    dispatch({
+      type: TODO_ACTIONS.ADD_TODO_START,
+      payload: {
+        newTodo
+      }
+    });
 
     try {
-      // Send the new todo to the API
+      // Save the new todo to the API
       const response = await fetch('/api/tasks', {
         method: 'POST',
         headers: {
@@ -131,51 +163,52 @@ function TodosPage({ token }) {
         })
       });
 
-      // Handle unsuccessful responses
       if (!response.ok) {
         throw new Error('Failed to create todo');
       }
 
-      // Read the saved todo from the API response
       const savedTodo = await response.json();
 
-      // Replace the temporary todo with the server response
-      setTodoList(previous =>
-        previous.map(todo =>
-          todo.id === newTodo.id ? savedTodo : todo
-        )
-      );
-
-      // Invalidate cache after successfully creating a todo
-      invalidateCache();
+      // Replace the temporary todo
+      dispatch({
+        type: TODO_ACTIONS.ADD_TODO_SUCCESS,
+        payload: {
+          tempId: newTodo.id,
+          savedTodo
+        }
+      });
 
     } catch (error) {
       // Remove the temporary todo if the request fails
-      setTodoList(previous =>
-        previous.filter(todo => todo.id !== newTodo.id)
-      );
-
-      // Display the error message
-      setError(error.message);
+      dispatch({
+        type: TODO_ACTIONS.ADD_TODO_ERROR,
+        payload: {
+          tempId: newTodo.id,
+          message: error.message
+        }
+      });
     }
   }
 
-  // Mark a todo as completed and save the change to the API
+  // Mark a todo as completed
   async function completeTodo(id) {
-    // Save the current list in case the request fails
-    const previousTodoList = todoList;
+    // Save the previous todo for rollback
+    const previousTodo = todoList.find(todo => todo.id === id);
 
-    // Optimistically mark the todo as completed
-    setTodoList(previous =>
-      previous.map(todo =>
-        todo.id === id
-          ? { ...todo, isCompleted: true }
-          : todo
-      )
-    );
+    if (!previousTodo) {
+      return;
+    }
+
+    // Optimistically complete the todo
+    dispatch({
+      type: TODO_ACTIONS.COMPLETE_TODO_START,
+      payload: {
+        id
+      }
+    });
 
     try {
-      // Send the completed status to the API
+      // Save the completed status to the API
       const response = await fetch(`/api/tasks/${id}`, {
         method: 'PATCH',
         headers: {
@@ -188,39 +221,48 @@ function TodosPage({ token }) {
         })
       });
 
-      // Handle unsuccessful responses
       if (!response.ok) {
         throw new Error('Failed to complete todo');
       }
 
-      // Invalidate cache after successfully completing a todo
-      invalidateCache();
+      // Confirm the successful update
+      dispatch({
+        type: TODO_ACTIONS.COMPLETE_TODO_SUCCESS
+      });
 
     } catch (error) {
-      // Restore the previous list if the request fails
-      setTodoList(previousTodoList);
-
-      // Display the error message
-      setError(error.message);
+      // Restore the previous todo
+      dispatch({
+        type: TODO_ACTIONS.COMPLETE_TODO_ERROR,
+        payload: {
+          previousTodo,
+          message: error.message
+        }
+      });
     }
   }
 
-  // Update a todo and save its changes to the API
+  // Update an existing todo
   async function updateTodo(editedTodo) {
-    // Save the current list in case the request fails
-    const previousTodoList = todoList;
-
-    // Optimistically update the todo in the UI
-    setTodoList(previous =>
-      previous.map(todo =>
-        todo.id === editedTodo.id
-          ? { ...todo, ...editedTodo }
-          : todo
-      )
+    // Save the previous todo for rollback
+    const previousTodo = todoList.find(
+      todo => todo.id === editedTodo.id
     );
 
+    if (!previousTodo) {
+      return;
+    }
+
+    // Optimistically update the todo
+    dispatch({
+      type: TODO_ACTIONS.UPDATE_TODO_START,
+      payload: {
+        editedTodo
+      }
+    });
+
     try {
-      // Send the updated todo to the API
+      // Save the updated todo to the API
       const response = await fetch(`/api/tasks/${editedTodo.id}`, {
         method: 'PATCH',
         headers: {
@@ -234,87 +276,90 @@ function TodosPage({ token }) {
         })
       });
 
-      // Handle unsuccessful responses
       if (!response.ok) {
         throw new Error('Failed to update todo');
       }
 
-      // Invalidate cache after successfully updating a todo
-      invalidateCache();
+      // Confirm the successful update
+      dispatch({
+        type: TODO_ACTIONS.UPDATE_TODO_SUCCESS
+      });
 
     } catch (error) {
-      // Restore the previous list if the request fails
-      setTodoList(previousTodoList);
-
-      // Display the error message
-      setError(error.message);
+      // Restore the previous todo
+      dispatch({
+        type: TODO_ACTIONS.UPDATE_TODO_ERROR,
+        payload: {
+          previousTodo,
+          message: error.message
+        }
+      });
     }
   }
 
   return (
     <div>
-      {/* Display API errors with a button to clear them */}
+      {/* Display general API errors */}
       {error && (
         <div>
           <p>{error}</p>
           <button
             type="button"
-            onClick={() => setError('')}
+            onClick={() => dispatch({
+              type: TODO_ACTIONS.CLEAR_ERROR
+            })}
           >
             Clear Error
           </button>
         </div>
       )}
 
-{/* Display filtering and sorting errors with recovery options */}
-{filterError && (
-  <div>
-    <p>{filterError}</p>
+      {/* Display filtering and sorting errors */}
+      {filterError && (
+        <div>
+          <p>{filterError}</p>
 
-    {/* Clear the filter error message */}
-    <button
-      type="button"
-      onClick={() => setFilterError('')}
-    >
-      Clear Filter Error
-    </button>
+          <button
+            type="button"
+            onClick={() => dispatch({
+              type: TODO_ACTIONS.CLEAR_FILTER_ERROR
+            })}
+          >
+            Clear Filter Error
+          </button>
 
-    {/* Reset search and sorting options to their defaults */}
-    <button
-      type="button"
-      onClick={() => {
-        setFilterTerm('');
-        setSortBy('createdAt');
-        setSortDirection('desc');
-        setFilterError('');
-      }}
-    >
-      Reset Filters
-    </button>
-  </div>
-)}
+          <button
+            type="button"
+            onClick={() => dispatch({
+              type: TODO_ACTIONS.RESET_FILTERS
+            })}
+          >
+            Reset Filters
+          </button>
+        </div>
+      )}
 
-      {/* Display loading state while fetching todos */}
+      {/* Display loading state */}
       {isTodoListLoading && <p>Loading todos...</p>}
 
-      {/* Allow users to change server-side sorting options */}
+      {/* Server-side sorting options */}
       <SortBy
         sortBy={sortBy}
         sortDirection={sortDirection}
-        onSortByChange={setSortBy}
-        onSortDirectionChange={setSortDirection}
+        onSortByChange={handleSortByChange}
+        onSortDirectionChange={handleSortDirectionChange}
       />
 
-      {/* Allow users to search todos by title */}
+      {/* Search todos by title */}
       <FilterInput
         filterTerm={filterTerm}
         onFilterChange={handleFilterChange}
       />
 
-      {/* Pass the addTodo handler to TodoForm */}
+      {/* Add new todos */}
       <TodoForm onAddTodo={addTodo} />
 
-      {/* Pass the todo list, cache version, and handlers to TodoList */}
+      {/* Display todos and mutation handlers */}
       <TodoList
         todoList={todoList}
         dataVersion={dataVersion}
