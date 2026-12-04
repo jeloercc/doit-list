@@ -1,5 +1,6 @@
 import { useAuth } from '../contexts/AuthContext.jsx';
 import Logoff from '../features/Logoff.jsx';
+import Navigation from './Navigation.jsx';
 
 // Display the app title and authentication controls
 function Header() {
@@ -8,6 +9,9 @@ function Header() {
   return (
     <header>
       <h1>Do It List</h1>
+
+      {/* Display navigation links */}
+      <Navigation />
 
       {/* Display user information when authenticated */}
       {isAuthenticated && (
