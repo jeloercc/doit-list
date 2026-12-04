@@ -1,83 +1,76 @@
 import { useState } from 'react';
+import { useAuth } from '../contexts/AuthContext.jsx';
 
-// Receive authentication state setters from App
-function Logon({ onSetEmail, onSetToken }) {
-    
-  // Store the email entered by the user
+function Logon() {
+  // Access the authentication context
+  const { login } = useAuth();
+
+  // Store the form values
   const [email, setEmail] = useState('');
-  // Store the password entered by the user
   const [password, setPassword] = useState('');
-  // Store authentication error messages
+
+  // Store authentication errors and loading state
   const [authError, setAuthError] = useState('');
-  // Track whether the login request is in progress
   const [isLoggingOn, setIsLoggingOn] = useState(false);
-  
-   // Handle the login form submission
+
+  // Handle the login form submission
   const handleSubmit = async (event) => {
-    // Prevent the page from reloading
     event.preventDefault();
 
-    // Start the loading state
     setIsLoggingOn(true);
+    setAuthError('');
 
-  // Send credentials to the API
-  try {
-    const response = await fetch('/api/users/logon', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'include',
-      body: JSON.stringify({ email, password })
-    });
+    try {
+      // Authenticate using the context
+      const result = await login(email, password);
 
-    const data = await response.json();
-
-    if (response.status === 200 && data.email && data.csrfToken) {
-      onSetEmail(data.email);
-      onSetToken(data.csrfToken);
-    } else {
-      setAuthError(`Authentication failed: ${data?.message}`);
+      // Display authentication errors
+      if (!result.success) {
+        setAuthError(`Authentication failed: ${result.error}`);
+      }
+    } catch (error) {
+      setAuthError(`Error: ${error.message}`);
+    } finally {
+      // Stop the loading state
+      setIsLoggingOn(false);
     }
-  } catch (error) {
-    setAuthError(`Error: ${error.name} | ${error.message}`);
-  } finally {
-    // Stop the loading state
-    setIsLoggingOn(false);
-  }
-};
- return (
-  <div>
-    <h2>Log On</h2>
+  };
 
-    {/* Display authentication errors */}
-    {authError && <p>{authError}</p>}
+  return (
+    <div>
+      <h2>Log On</h2>
 
-    <form onSubmit={handleSubmit}>
-      {/* Email input */}
-      <label htmlFor="email">Email</label>
-      <input
-        id="email"
-        type="email"
-        value={email}
-        onChange={(event) => setEmail(event.target.value)}
-        required
-      />
+      {/* Display authentication errors */}
+      {authError && <p>{authError}</p>}
 
-      {/* Password input */}
-      <label htmlFor="password">Password</label>
-      <input
-        id="password"
-        type="password"
-        value={password}
-        onChange={(event) => setPassword(event.target.value)}
-        required
-      />
+      <form onSubmit={handleSubmit}>
+        {/* Email input */}
+        <label htmlFor="email">Email</label>
+        <input
+          id="email"
+          type="email"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          required
+        />
 
-      {/* Disable the button while logging on */}
-      <button type="submit" disabled={isLoggingOn}>
-        {isLoggingOn ? 'Logging in...' : 'Log On'}
-      </button>
-    </form>
-  </div>
- );
+        {/* Password input */}
+        <label htmlFor="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          required
+        />
+
+        {/* Disable the button while logging on */}
+        <button type="submit" disabled={isLoggingOn}>
+          {isLoggingOn ? 'Logging in...' : 'Log On'}
+        </button>
+      </form>
+    </div>
+  );
 }
+
 export default Logon;
