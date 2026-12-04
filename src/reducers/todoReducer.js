@@ -37,6 +37,8 @@ export const initialTodoState = {
   sortDirection: 'desc',
   filterTerm: '',
   dataVersion: 0,
+  // Track whether another page is available
+  hasNext: false,
 };
 
 // Manage todo state updates
@@ -51,11 +53,12 @@ export function todoReducer(state, action) {
         filterError: '',
       };
 
-    // Store todos received from the API
+     // Store todos and pagination information from the API
     case TODO_ACTIONS.FETCH_SUCCESS:
       return {
         ...state,
         todoList: action.payload.todos,
+        hasNext: action.payload.hasNext ?? false,
         isTodoListLoading: false,
         error: '',
         filterError: '',

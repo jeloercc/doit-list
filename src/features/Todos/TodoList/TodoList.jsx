@@ -1,29 +1,61 @@
-import TodoListItem from './TodoListItem.jsx';
 import { useMemo } from 'react';
+import TodoListItem from './TodoListItem.jsx';
 
-// Destructure the new onCompleteTodo prop
 function TodoList({
   todoList,
   dataVersion,
   onCompleteTodo,
-  onUpdateTodo
+  onUpdateTodo,
+  statusFilter
 }) {
-  
-// Recalculate filtered todos when the list or data version changes
+  // Recalculate todos when the list, version, or status changes
   const filteredTodoList = useMemo(() => {
+    let filteredTodos;
 
+    // Filter todos based on the selected status
+    switch (statusFilter) {
+      case 'completed':
+        filteredTodos = todoList.filter(todo => todo.isCompleted);
+        break;
+
+      case 'active':
+        filteredTodos = todoList.filter(todo => !todo.isCompleted);
+        break;
+
+      case 'all':
+      default:
+        filteredTodos = todoList;
+        break;
+    }
+
+    // Return the filtered todos and current data version
     return {
       version: dataVersion,
-      todos: todoList.filter(todo => todo.isCompleted !== true)
+      todos: filteredTodos
     };
-  }, [todoList, dataVersion]);
+  }, [todoList, dataVersion, statusFilter]);
+
+  // Display an empty message based on the selected status
+  const getEmptyMessage = () => {
+    switch (statusFilter) {
+      case 'completed':
+        return 'No completed todos yet.';
+
+      case 'active':
+        return 'No active todos. Add a todo above to get started.';
+
+      case 'all':
+      default:
+        return 'Add todo above to get started.';
+    }
+  };
 
   return (
-    // Display an empty message when there are no incomplete todos
+    // Display a message when there are no matching todos
     filteredTodoList.todos.length === 0 ? (
-      <p>Add todo above to get started</p>
+      <p>{getEmptyMessage()}</p>
     ) : (
-      // Render the list of incomplete todos
+      // Render todos matching the selected status
       <ul>
         {filteredTodoList.todos.map(todo => (
           <TodoListItem

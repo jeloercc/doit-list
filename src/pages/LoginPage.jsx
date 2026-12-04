@@ -1,9 +1,19 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router';
 import { useAuth } from '../contexts/AuthContext.jsx';
 
-function Logon() {
+function LoginPage() {
   // Access the authentication context
-  const { login } = useAuth();
+  const { login, isAuthenticated } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  // Preserve the original destination and URL parameters
+  const previousLocation = location.state?.from;
+
+  const from = previousLocation
+   ? `${previousLocation.pathname}${previousLocation.search || ''}${previousLocation.hash || ''}`
+    : '/todos';
 
   // Store the form values
   const [email, setEmail] = useState('');
@@ -12,6 +22,13 @@ function Logon() {
   // Store authentication errors and loading state
   const [authError, setAuthError] = useState('');
   const [isLoggingOn, setIsLoggingOn] = useState(false);
+
+  // Redirect after successful authentication
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate(from, { replace: true });
+    }
+  }, [isAuthenticated, navigate, from]);
 
   // Handle the login form submission
   const handleSubmit = async (event) => {
@@ -73,4 +90,4 @@ function Logon() {
   );
 }
 
-export default Logon;
+export default LoginPage;
