@@ -1,6 +1,8 @@
 import { useState, useRef } from 'react';
 import TextInputWithLabel from '../../shared/TextInputWithLabel';
 import { isValidTodoTitle } from '../../utils/todoValidation';
+import styles from './TodoForm.module.css';
+import buttonStyles from '../../shared/Button.module.css';
 
 function TodoForm({ onAddTodo }) {
   const inputRef = useRef();
@@ -24,7 +26,7 @@ function TodoForm({ onAddTodo }) {
   };
 
  return (
-    <form onSubmit={handleAddTodo}>
+    <form className={styles.todoForm} onSubmit={handleAddTodo}>
       {/* Reusable input component with label */}
       <TextInputWithLabel
         elementId="todoTitle"
@@ -34,9 +36,13 @@ function TodoForm({ onAddTodo }) {
         onChange={(event) => setWorkingTodoTitle(event.target.value)}
       />
       
-      <button type="submit" disabled={!isValidTodoTitle(workingTodoTitle)}>
+     <button
+       className={`${buttonStyles.button} ${buttonStyles.primary}`}
+       type="submit"
+       disabled={!isValidTodoTitle(workingTodoTitle)}
+     >
       Add Todo
-      </button>
+     </button>
     </form>
   );
 }

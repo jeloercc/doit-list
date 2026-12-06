@@ -1,0 +1,26 @@
+/* Add todo form */
+.todoForm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 20px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+/* Form label */
+.todoForm > label {
+  grid-column: 1 / -1;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+/* Mobile layout */
+@media (max-width: 480px) {
+  .todoForm {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+}

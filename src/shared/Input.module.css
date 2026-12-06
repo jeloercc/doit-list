@@ -1,0 +1,29 @@
+/* Input and select styles */
+.input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  font: inherit;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-secondary);
+  border-radius: 8px;
+}
+
+/* Input focus state */
+.input:focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Input placeholder */
+.input::placeholder {
+  color: var(--color-secondary);
+}
+
+/* Input label */
+.label {
+  color: var(--color-primary);
+  font-weight: 600;
+}

@@ -1,3 +1,5 @@
+import styles from './Input.module.css';
+
 // Component for selecting the sorting field and direction
 function SortBy({
   sortBy,
@@ -5,12 +7,13 @@ function SortBy({
   onSortByChange,
   onSortDirectionChange
 }) {
-return (
+  return (
     <div>
       {/* Select the field used to sort todos */}
       <div>
-        <label htmlFor="sortBy">Sort by</label>
+        <label className={styles.label} htmlFor="sortBy">Sort by</label>
         <select
+          className={styles.input}
           id="sortBy"
           value={sortBy}
           onChange={(e) => onSortByChange(e.target.value)}
@@ -22,8 +25,9 @@ return (
 
       {/* Select ascending or descending order */}
       <div>
-        <label htmlFor="sortDirection">Order</label>
+        <label className={styles.label} htmlFor="sortDirection">Order</label>
         <select
+          className={styles.input}
           id="sortDirection"
           value={sortDirection}
           onChange={(e) => onSortDirectionChange(e.target.value)}

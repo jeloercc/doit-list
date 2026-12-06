@@ -1,3 +1,5 @@
+import styles from './Input.module.css';
+
 function TextInputWithLabel({
   elementId,
   labelText,
@@ -7,13 +9,15 @@ function TextInputWithLabel({
 }) {
   return (
     <>
-      <label htmlFor={elementId}>{labelText}</label>
+      <label className={styles.label} htmlFor={elementId}>{labelText}</label>
       <input
+        className={styles.input}
         type="text"
         id={elementId}
         ref={ref}
         value={value}
         onChange={onChange}
+        maxLength={100}
       />
     </>
   );

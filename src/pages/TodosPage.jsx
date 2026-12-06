@@ -12,6 +12,9 @@ import {
   initialTodoState,
   TODO_ACTIONS
 } from '../reducers/todoReducer.js';
+import loadingStyles from '../shared/Loading.module.css';
+import errorStyles from '../shared/Error.module.css';
+import buttonStyles from '../shared/Button.module.css';
 
 function TodosPage() {
   // Access the authentication token
@@ -37,7 +40,7 @@ function TodosPage() {
   // Manage todo state with a reducer
   const [state, dispatch] = useReducer(todoReducer, initialTodoState);
 
-    // Extract values from the reducer state
+  // Extract values from the reducer state
   const {
     todoList,
     error,
@@ -106,7 +109,7 @@ function TodosPage() {
           }
         });
 
-      } catch (error) {
+      } catch {
         // Check whether the error is related to filtering
         const isFilterError = Boolean(
           debouncedFilterTerm ||
@@ -119,8 +122,8 @@ function TodosPage() {
           payload: {
             isFilterError,
             message: isFilterError
-              ? `Error filtering/sorting todos: ${error.message}`
-              : `Error fetching todos: ${error.message}`
+              ? 'Unable to filter or sort todos. Please try again.'
+              : 'Unable to load todos. Please try again.'
           }
         });
       }
@@ -220,13 +223,13 @@ function TodosPage() {
         }
       });
 
-    } catch (error) {
+    } catch {
       // Remove the temporary todo if the request fails
       dispatch({
         type: TODO_ACTIONS.ADD_TODO_ERROR,
         payload: {
           tempId: newTodo.id,
-          message: error.message
+          message: 'Unable to add todo. Please try again.'
         }
       });
     }
@@ -272,13 +275,13 @@ function TodosPage() {
         type: TODO_ACTIONS.COMPLETE_TODO_SUCCESS
       });
 
-    } catch (error) {
+    } catch {
       // Restore the previous todo
       dispatch({
         type: TODO_ACTIONS.COMPLETE_TODO_ERROR,
         payload: {
           previousTodo,
-          message: error.message
+          message: 'Unable to complete todo. Please try again.'
         }
       });
     }
@@ -327,13 +330,13 @@ function TodosPage() {
         type: TODO_ACTIONS.UPDATE_TODO_SUCCESS
       });
 
-    } catch (error) {
+    } catch {
       // Restore the previous todo
       dispatch({
         type: TODO_ACTIONS.UPDATE_TODO_ERROR,
         payload: {
           previousTodo,
-          message: error.message
+          message: 'Unable to update todo. Please try again.'
         }
       });
     }
@@ -343,9 +346,10 @@ function TodosPage() {
     <div>
       {/* Display general API errors */}
       {error && (
-        <div>
-          <p>{error}</p>
+        <div className={errorStyles.error}>
+          <p role="alert">{error}</p>
           <button
+            className={`${buttonStyles.button} ${buttonStyles.secondary}`}
             type="button"
             onClick={() => dispatch({
               type: TODO_ACTIONS.CLEAR_ERROR
@@ -358,10 +362,11 @@ function TodosPage() {
 
       {/* Display filtering and sorting errors */}
       {filterError && (
-        <div>
-          <p>{filterError}</p>
+        <div className={errorStyles.error}>
+          <p role="alert">{filterError}</p>
 
           <button
+            className={`${buttonStyles.button} ${buttonStyles.secondary}`}
             type="button"
             onClick={() => dispatch({
               type: TODO_ACTIONS.CLEAR_FILTER_ERROR
@@ -371,6 +376,7 @@ function TodosPage() {
           </button>
 
           <button
+            className={`${buttonStyles.button} ${buttonStyles.secondary}`}
             type="button"
             onClick={() => dispatch({
               type: TODO_ACTIONS.RESET_FILTERS
@@ -382,7 +388,11 @@ function TodosPage() {
       )}
 
       {/* Display loading state */}
-      {isTodoListLoading && <p>Loading todos...</p>}
+      {isTodoListLoading && (
+        <p className={loadingStyles.loading} role="status">
+          Loading todos...
+        </p>
+      )}
 
       {/* Server-side sorting options */}
       <SortBy
@@ -416,6 +426,7 @@ function TodosPage() {
       {/* Pagination controls */}
       <div>
         <button
+          className={`${buttonStyles.button} ${buttonStyles.secondary}`}
           type="button"
           onClick={() => handlePageChange(page - 1)}
           disabled={page === 0}
@@ -426,6 +437,7 @@ function TodosPage() {
         <span>Page {page + 1}</span>
 
         <button
+          className={`${buttonStyles.button} ${buttonStyles.secondary}`}
           type="button"
           onClick={() => handlePageChange(page + 1)}
           disabled={!hasNext || isTodoListLoading}

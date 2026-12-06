@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
 import TodoListItem from './TodoListItem.jsx';
+import emptyStyles from '../../../shared/EmptyState.module.css';
+import styles from './TodoList.module.css';
 
 function TodoList({
   todoList,
@@ -53,10 +55,12 @@ function TodoList({
   return (
     // Display a message when there are no matching todos
     filteredTodoList.todos.length === 0 ? (
-      <p>{getEmptyMessage()}</p>
+      <p className={emptyStyles.empty}>
+        {getEmptyMessage()}
+      </p>
     ) : (
       // Render todos matching the selected status
-      <ul>
+      <ul className={styles.todoList}>
         {filteredTodoList.todos.map(todo => (
           <TodoListItem
             key={todo.id}

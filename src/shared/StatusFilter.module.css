@@ -1,0 +1,23 @@
+/* Status filter layout */
+.statusFilter {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+/* Status filter label */
+.statusFilter label {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+/* Status filter select */
+.statusFilter select {
+  flex: 1;
+  min-width: 0;
+}
