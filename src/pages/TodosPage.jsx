@@ -235,7 +235,7 @@ function TodosPage() {
     }
   }
 
-  // Mark a todo as completed
+  // Toggle the todo completion status
   async function completeTodo(id) {
     // Save the previous todo for rollback
     const previousTodo = todoList.find(todo => todo.id === id);
@@ -244,16 +244,20 @@ function TodosPage() {
       return;
     }
 
-    // Optimistically complete the todo
+    // Reverse the current completion status
+    const isCompleted = !previousTodo.isCompleted;
+
+    // Optimistically update the completion status
     dispatch({
       type: TODO_ACTIONS.COMPLETE_TODO_START,
       payload: {
-        id
+        id,
+        isCompleted
       }
     });
 
     try {
-      // Save the completed status to the API
+      // Save the new completion status to the API
       const response = await fetch(`/api/tasks/${id}`, {
         method: 'PATCH',
         headers: {
@@ -262,12 +266,13 @@ function TodosPage() {
         },
         credentials: 'include',
         body: JSON.stringify({
-          isCompleted: true
+          isCompleted
         })
       });
 
+      // Handle unsuccessful responses
       if (!response.ok) {
-        throw new Error('Failed to complete todo');
+        throw new Error('Failed to update completion status');
       }
 
       // Confirm the successful update
@@ -276,12 +281,12 @@ function TodosPage() {
       });
 
     } catch {
-      // Restore the previous todo
+      // Restore the previous todo if the request fails
       dispatch({
         type: TODO_ACTIONS.COMPLETE_TODO_ERROR,
         payload: {
           previousTodo,
-          message: 'Unable to complete todo. Please try again.'
+          message: 'Unable to update todo status. Please try again.'
         }
       });
     }
@@ -331,12 +336,48 @@ function TodosPage() {
       });
 
     } catch {
-      // Restore the previous todo
+      // Restore the previous todo if the update fails
       dispatch({
         type: TODO_ACTIONS.UPDATE_TODO_ERROR,
         payload: {
           previousTodo,
           message: 'Unable to update todo. Please try again.'
+        }
+      });
+    }
+  }
+
+  // Delete an existing todo
+  async function deleteTodo(id) {
+    try {
+      // Send the delete request to the API
+      const response = await fetch(`/api/tasks/${id}`, {
+        method: 'DELETE',
+        headers: {
+          'X-CSRF-TOKEN': token
+        },
+        credentials: 'include'
+      });
+
+      // Handle unsuccessful responses
+      if (!response.ok) {
+        throw new Error('Failed to delete todo');
+      }
+
+      // Remove the todo after the API confirms deletion
+      dispatch({
+        type: TODO_ACTIONS.DELETE_TODO_SUCCESS,
+        payload: {
+          id
+        }
+      });
+
+    } catch {
+      // Keep the todo and display an error if deletion fails
+      dispatch({
+        type: TODO_ACTIONS.DELETE_TODO_ERROR,
+        payload: {
+          message: 'Unable to delete todo. Please try again.'
         }
       });
     }
@@ -420,6 +461,7 @@ function TodosPage() {
         dataVersion={dataVersion}
         onCompleteTodo={completeTodo}
         onUpdateTodo={updateTodo}
+        onDeleteTodo={deleteTodo}
         statusFilter={statusFilter}
       />
 

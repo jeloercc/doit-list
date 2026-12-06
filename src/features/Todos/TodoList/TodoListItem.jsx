@@ -6,7 +6,13 @@ import styles from './TodoListItem.module.css';
 import buttonStyles from '../../../shared/Button.module.css';
 
 // Add onCompleteTodo to the props using destructuring
-function TodoListItem({ todo, onCompleteTodo, onUpdateTodo }) {
+// Receive onDeleteTodo to handle todo deletion
+function TodoListItem({
+  todo,
+  onCompleteTodo,
+  onUpdateTodo,
+  onDeleteTodo
+}) {
   // Add a state variable isEditing and its associated state update function
   const [isEditing, setIsEditing] = useState(false);
 
@@ -90,6 +96,16 @@ function TodoListItem({ todo, onCompleteTodo, onUpdateTodo }) {
               onClick={() => setIsEditing(true)}
             >
               {todo.title}
+            </button>
+
+            {/* Delete the selected todo using its ID */}
+            <button
+              type="button"
+              className={`${buttonStyles.button} ${buttonStyles.secondary}`}
+              onClick={() => onDeleteTodo(todo.id)}
+              aria-label={`Delete ${todo.title}`}
+            >
+              Delete
             </button>
           </>
         )}

@@ -8,7 +8,8 @@ I developed this project as part of the Code the Dream React course, adding new 
 
 - Log in and log out.
 - Create and edit tasks.
-- Mark tasks as completed.
+- Mark and unmark tasks as completed.
+- Delete tasks.
 - Search tasks by title.
 - Sort tasks and filter them by status.
 - View task statistics on the profile page.
@@ -95,7 +96,6 @@ The layout adapts to different screen sizes. Buttons and inputs have visual stat
 
 ## Future Improvements
 
-- Add the option to delete tasks.
 - Add dark mode.
 - Add task priorities and due dates.
 - Add automated tests.

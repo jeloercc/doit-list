@@ -8,6 +8,7 @@ function TodoList({
   dataVersion,
   onCompleteTodo,
   onUpdateTodo,
+  onDeleteTodo,
   statusFilter
 }) {
   // Recalculate todos when the list, version, or status changes
@@ -59,7 +60,7 @@ function TodoList({
         {getEmptyMessage()}
       </p>
     ) : (
-      // Render todos matching the selected status
+      // Render matching todos and pass their action handlers
       <ul className={styles.todoList}>
         {filteredTodoList.todos.map(todo => (
           <TodoListItem
@@ -67,6 +68,7 @@ function TodoList({
             todo={todo}
             onCompleteTodo={onCompleteTodo}
             onUpdateTodo={onUpdateTodo}
+            onDeleteTodo={onDeleteTodo}
           />
         ))}
       </ul>
