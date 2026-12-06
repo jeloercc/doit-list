@@ -1,0 +1,45 @@
+/* Base button styles */
+.button {
+  min-height: 44px;
+  padding: 10px 18px;
+  font: inherit;
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+/* Primary button */
+.primary {
+  background-color: var(--color-primary);
+  color: var(--color-surface);
+}
+
+/* Primary button hover */
+.primary:hover:not(:disabled) {
+  background-color: #193d35;
+}
+
+/* Secondary button */
+.secondary {
+  background-color: var(--color-accent);
+  color: var(--color-primary);
+}
+
+/* Secondary button hover */
+.secondary:hover:not(:disabled) {
+  background-color: #c9d8c3;
+}
+
+/* Keyboard focus indicator */
+.button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+/* Disabled button state */
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

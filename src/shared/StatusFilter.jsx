@@ -1,4 +1,6 @@
 import { useSearchParams } from 'react-router';
+import styles from './StatusFilter.module.css';
+import inputStyles from './Input.module.css';
 
 function StatusFilter() {
   // Access the URL search parameters
@@ -31,11 +33,12 @@ function StatusFilter() {
   };
 
   return (
-    <div>
+    <div className={styles.statusFilter}>
       {/* Select todos by status */}
-      <label htmlFor="statusFilter">Show:</label>
+      <label className={inputStyles.label} htmlFor="statusFilter">Show:</label>
 
       <select
+        className={inputStyles.input}
         id="statusFilter"
         value={currentStatus}
         onChange={(event) => handleStatusChange(event.target.value)}

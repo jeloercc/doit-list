@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useAuth } from '../contexts/AuthContext.jsx';
+import errorStyles from '../shared/Error.module.css';
+import buttonStyles from '../shared/Button.module.css';
 
 // Display the logout button
 function Logoff() {
@@ -22,7 +24,7 @@ function Logoff() {
       // Redirect to the login page
       navigate('/login');
     } else {
-      setError(result.error);
+      setError('Unable to log out. Please try again.');
       setIsLoggingOff(false);
     }
   }
@@ -30,10 +32,15 @@ function Logoff() {
   return (
     <div>
       {/* Display logout errors */}
-      {error && <p>{error}</p>}
+      {error && (
+        <p className={errorStyles.error} role="alert">
+          {error}
+        </p>
+      )}
 
       {/* Disable the button while logging out */}
       <button
+        className={`${buttonStyles.button} ${buttonStyles.secondary}`}
         type="button"
         onClick={handleLogoff}
         disabled={isLoggingOff}

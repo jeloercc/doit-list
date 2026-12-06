@@ -1,0 +1,10 @@
+/* Empty state */
+.empty {
+  padding: 32px;
+  text-align: center;
+  color: var(--color-secondary);
+  background-color: var(--color-surface);
+  border: 1px dashed var(--color-border);
+  border-radius: 12px;
+  font-weight: 500;
+}

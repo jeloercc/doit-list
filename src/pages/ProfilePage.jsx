@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext.jsx';
+import loadingStyles from '../shared/Loading.module.css';
+import errorStyles from '../shared/Error.module.css';
 
 function ProfilePage() {
   // Access user authentication data
@@ -72,8 +74,8 @@ function ProfilePage() {
         // Update todo statistics
         setTodoStats({ total, completed, active });
 
-      } catch (error) {
-        setError(`Error loading statistics: ${error.message}`);
+      } catch {
+        setError('Unable to load statistics. Please try again.');
       } finally {
         setLoading(false);
       }
@@ -102,19 +104,27 @@ function ProfilePage() {
       <section>
         <h3>Todo Statistics</h3>
 
-        {loading && <p>Loading statistics...</p>}
+      {loading && (
+       <p className={loadingStyles.loading} role="status">
+          Loading statistics...
+       </p>
+      )}
 
-        {error && <p>{error}</p>}
+      {error && (
+        <p className={errorStyles.error} role="alert">
+          {error}
+        </p>
+      )}
 
-        {!loading && !error && (
-          <div>
-            <p>Total Todos: {todoStats.total}</p>
-            <p>Completed Todos: {todoStats.completed}</p>
-            <p>Active Todos: {todoStats.active}</p>
+      {!loading && !error && (
+        <div>
+          <p>Total Todos: {todoStats.total}</p>
+          <p>Completed Todos: {todoStats.completed}</p>
+          <p>Active Todos: {todoStats.active}</p>
 
-            {todoStats.total > 0 && (
-              <p>Completion Rate: {completionRate}%</p>
-            )}
+          {todoStats.total > 0 && (
+             <p>Completion Rate: {completionRate}%</p>
+           )}
           </div>
         )}
       </section>

@@ -1,0 +1,38 @@
+/* Application header */
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+/* Application title */
+.title {
+  margin: 0;
+  color: var(--color-primary);
+}
+
+/* User information */
+.userInfo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.userInfo p {
+  margin: 0;
+  color: var(--color-secondary);
+  overflow-wrap: anywhere;
+}
+
+/* Mobile header */
+@media (max-width: 480px) {
+  .header {
+    padding: 16px;
+  }
+}

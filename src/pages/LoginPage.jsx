@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router';
 import { useAuth } from '../contexts/AuthContext.jsx';
+import errorStyles from '../shared/Error.module.css';
+import inputStyles from '../shared/Input.module.css';
+import buttonStyles from '../shared/Button.module.css';
 
 function LoginPage() {
   // Access the authentication context
@@ -12,7 +15,7 @@ function LoginPage() {
   const previousLocation = location.state?.from;
 
   const from = previousLocation
-   ? `${previousLocation.pathname}${previousLocation.search || ''}${previousLocation.hash || ''}`
+    ? `${previousLocation.pathname}${previousLocation.search || ''}${previousLocation.hash || ''}`
     : '/todos';
 
   // Store the form values
@@ -43,10 +46,10 @@ function LoginPage() {
 
       // Display authentication errors
       if (!result.success) {
-        setAuthError(`Authentication failed: ${result.error}`);
+        setAuthError('Unable to log in. Please check your credentials and try again.');
       }
-    } catch (error) {
-      setAuthError(`Error: ${error.message}`);
+    } catch {
+      setAuthError('Unable to log in. Please try again later.');
     } finally {
       // Stop the loading state
       setIsLoggingOn(false);
@@ -58,31 +61,43 @@ function LoginPage() {
       <h2>Log On</h2>
 
       {/* Display authentication errors */}
-      {authError && <p>{authError}</p>}
+      {authError && (
+        <p className={errorStyles.error} role="alert">
+          {authError}
+        </p>
+      )}
 
       <form onSubmit={handleSubmit}>
         {/* Email input */}
-        <label htmlFor="email">Email</label>
+        <label className={inputStyles.label} htmlFor="email">Email</label>
         <input
+          className={inputStyles.input}
           id="email"
           type="email"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
+          maxLength={254}
           required
         />
 
         {/* Password input */}
-        <label htmlFor="password">Password</label>
+        <label className={inputStyles.label} htmlFor="password">Password</label>
         <input
+          className={inputStyles.input}
           id="password"
           type="password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
+          maxLength={128}
           required
         />
 
         {/* Disable the button while logging on */}
-        <button type="submit" disabled={isLoggingOn}>
+        <button
+          className={`${buttonStyles.button} ${buttonStyles.primary}`}
+          type="submit"
+          disabled={isLoggingOn}
+        >
           {isLoggingOn ? 'Logging in...' : 'Log On'}
         </button>
       </form>

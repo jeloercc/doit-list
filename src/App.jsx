@@ -1,4 +1,4 @@
-import './App.css';
+import styles from './App.module.css';
 import { Routes, Route } from 'react-router';
 import HomePage from './pages/HomePage.jsx';
 import AboutPage from './pages/AboutPage.jsx';
@@ -11,7 +11,7 @@ import Header from './shared/Header.jsx';
 
 function App() {
   return (
-    <div>
+    <div className={styles.app}>
       {/* Display the application header */}
       <Header />
 
